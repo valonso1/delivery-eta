@@ -2,7 +2,18 @@
 CREATE SCHEMA IF NOT EXISTS features;
 
 CREATE OR REPLACE VIEW features.order_delivery AS
-WITH items AS (
+WITH regions (state, region) AS (
+    VALUES
+        ('AC', 'North'), ('AP', 'North'), ('AM', 'North'), ('PA', 'North'),
+        ('RO', 'North'), ('RR', 'North'), ('TO', 'North'),
+        ('AL', 'Northeast'), ('BA', 'Northeast'), ('CE', 'Northeast'), ('MA', 'Northeast'),
+        ('PB', 'Northeast'), ('PE', 'Northeast'), ('PI', 'Northeast'), ('RN', 'Northeast'),
+        ('SE', 'Northeast'),
+        ('DF', 'Center-West'), ('GO', 'Center-West'), ('MT', 'Center-West'), ('MS', 'Center-West'),
+        ('ES', 'Southeast'), ('MG', 'Southeast'), ('RJ', 'Southeast'), ('SP', 'Southeast'),
+        ('PR', 'South'), ('RS', 'South'), ('SC', 'South')
+),
+items AS (
     SELECT
         oi.order_id,
         COUNT(*)                     AS n_items,
@@ -31,10 +42,14 @@ SELECT
     i.total_weight_g,
     i.total_volume_cm3,
     EXTRACT(ISODOW FROM o.order_purchase_timestamp) AS purchase_dow,
-    EXTRACT(MONTH FROM o.order_purchase_timestamp)  AS purchase_month
+    EXTRACT(MONTH FROM o.order_purchase_timestamp)  AS purchase_month,
+    cr.region AS customer_region,
+    sr.region AS seller_region
 FROM raw.orders o
 JOIN raw.customers c ON c.customer_id = o.customer_id
 JOIN items i         ON i.order_id = o.order_id
 JOIN raw.sellers s   ON s.seller_id = i.seller_id
+LEFT JOIN regions cr ON cr.state = c.customer_state
+LEFT JOIN regions sr ON sr.state = s.seller_state
 WHERE o.order_status = 'delivered'
   AND o.order_delivered_customer_date IS NOT NULL;

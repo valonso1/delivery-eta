@@ -2,3 +2,6 @@ pandas
 sqlalchemy
 psycopg[binary]
 kagglehub
+scikit-learn
+xgboost
+statsmodels
